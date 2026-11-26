@@ -8,7 +8,6 @@ Tập hợp các bài tập lập trình hướng đối tượng với **Java**
 - [Lớp phân số (`Phanso`)](#bài-3-lớp-phân-số-phanso)
 - [Lớp ngày tháng năm (`Date`) và lớp nhân viên (`Employee`)](#lớp-ngày-tháng-năm-date-và-lớp-nhân-viên-employee)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Biên dịch và chạy](#biên-dịch-và-chạy)
 
 ---
 
