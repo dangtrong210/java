@@ -4,17 +4,15 @@ Tập hợp các bài tập lập trình hướng đối tượng với **Java**
 
 ## Mục lục
 
-- [Bài 2: Hệ thống tính lương cho một công ty](#bài-2-hệ-thống-tính-lương-cho-một-công-ty)
-- [Bài 3: Lớp phân số (`Phanso`)](#bài-3-lớp-phân-số-phanso)
-- [Bài 4: Lớp ngày tháng năm (`Date`) và lớp nhân viên (`Employee`)](#bài-4-lớp-ngày-tháng-năm-date-và-lớp-nhân-viên-employee)
+- [Hệ thống tính lương cho một công ty](#hệ-thống-tính-lương-cho-một-công-ty)
+- [Lớp phân số (`Phanso`)](#bài-3-lớp-phân-số-phanso)
+- [Lớp ngày tháng năm (`Date`) và lớp nhân viên (`Employee`)](#lớp-ngày-tháng-năm-date-và-lớp-nhân-viên-employee)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Biên dịch và chạy](#biên-dịch-và-chạy)
 
-> Java không có tham số mặc định như C++. Các constructor "có giá trị mặc định" được cài đặt bằng **nạp chồng constructor** (constructor overloading) và gọi `this(...)`.
-
 ---
 
-## Bài 2: Hệ thống tính lương cho một công ty
+## Hệ thống tính lương cho một công ty
 
 Minh họa **kế thừa**, **lớp trừu tượng** và **đa hình** qua hệ thống tính lương hàng tuần cho 4 loại nhân viên.
 
@@ -122,89 +120,7 @@ classDiagram
 - Constructor mặc định `baseSalary = 0` (nạp chồng) và constructor đầy đủ.
 - `setBaseSalary` / `getBaseSalary`; `earnings()` = `baseSalary + super.earnings()`.
 
-### Mã mẫu (rút gọn)
-
-```java
-package bai2;
-
-public abstract class Employee {
-    private String firstName;
-    private String lastName;
-    private String socialSecurityNumber;
-
-    public Employee(String firstName, String lastName, String socialSecurityNumber) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.socialSecurityNumber = socialSecurityNumber;
-    }
-
-    // get/set ...
-
-    public abstract double earnings();
-
-    public void print() {
-        System.out.printf("%s %s%nSSN: %s%n", firstName, lastName, socialSecurityNumber);
-    }
-}
-```
-
-```java
-package bai2;
-
-public class HourlyEmployee extends Employee {
-    private double wage;
-    private double hours;
-
-    public HourlyEmployee(String first, String last, String ssn) {
-        this(first, last, ssn, 0, 0);
-    }
-
-    public HourlyEmployee(String first, String last, String ssn, double wage, double hours) {
-        super(first, last, ssn);
-        this.wage = wage;
-        this.hours = hours;
-    }
-
-    // get/set ...
-
-    @Override
-    public double earnings() {
-        return hours <= 40 ? wage * hours : 40 * wage + (hours - 40) * wage * 1.5;
-    }
-
-    @Override
-    public void print() {
-        System.out.print("Nhan vien luong theo gio: ");
-        super.print();
-    }
-}
-```
-
-### Ví dụ sử dụng đa hình
-
-```java
-package bai2;
-
-public class Main {
-    public static void main(String[] args) {
-        Employee[] employees = {
-            new SalariedEmployee("An", "Nguyen", "111-11-1111", 800),
-            new HourlyEmployee("Binh", "Tran", "222-22-2222", 16.75, 45),
-            new CommissionEmployee("Cuong", "Le", "333-33-3333", 10000, 0.06),
-            new BasePlusCommissionEmployee("Dung", "Pham", "444-44-4444", 5000, 0.04, 300)
-        };
-
-        for (Employee e : employees) {
-            e.print();                                       // gọi đa hình
-            System.out.printf("Luong tuan: %.2f%n%n", e.earnings());
-        }
-    }
-}
-```
-
----
-
-## Bài 3: Lớp phân số (`Phanso`)
+## Lớp phân số (`Phanso`)
 
 Xây dựng lớp `Phanso` biểu diễn phân số và các phép toán số học cơ bản.
 
@@ -244,86 +160,8 @@ classDiagram
     }
 ```
 
-### Mã mẫu
 
-```java
-package bai3;
-
-import java.util.Scanner;
-
-public class Phanso {
-    private int tuso;
-    private int mauso;
-
-    public Phanso() {
-        this.tuso = 0;
-        this.mauso = 1;
-    }
-
-    private Phanso(int tuso, int mauso) {
-        this.tuso = tuso;
-        this.mauso = mauso;
-    }
-
-    public void nhap() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Tu so: ");
-        tuso = sc.nextInt();
-        do {
-            System.out.print("Mau so (khac 0): ");
-            mauso = sc.nextInt();
-        } while (mauso == 0);
-    }
-
-    public void xuat() {
-        System.out.print(tuso + "/" + mauso);
-    }
-
-    public Phanso cong(Phanso p) {
-        return new Phanso(tuso * p.mauso + mauso * p.tuso, mauso * p.mauso);
-    }
-
-    public Phanso tru(Phanso p) {
-        return new Phanso(tuso * p.mauso - mauso * p.tuso, mauso * p.mauso);
-    }
-
-    public Phanso nhan(Phanso p) {
-        return new Phanso(tuso * p.tuso, mauso * p.mauso);
-    }
-
-    public Phanso chia(Phanso p) {
-        if (p.tuso == 0) {
-            throw new ArithmeticException("Khong the chia cho phan so co tu so bang 0");
-        }
-        return new Phanso(tuso * p.mauso, mauso * p.tuso);
-    }
-}
-```
-
-### Ví dụ sử dụng
-
-```java
-package bai3;
-
-public class Main {
-    public static void main(String[] args) {
-        Phanso a = new Phanso();
-        Phanso b = new Phanso();
-
-        System.out.println("Nhap phan so a:"); a.nhap();
-        System.out.println("Nhap phan so b:"); b.nhap();
-
-        System.out.print("a + b = "); a.cong(b).xuat(); System.out.println();
-        System.out.print("a - b = "); a.tru(b).xuat();  System.out.println();
-        System.out.print("a * b = "); a.nhan(b).xuat(); System.out.println();
-        System.out.print("a / b = "); a.chia(b).xuat(); System.out.println();
-    }
-}
-```
-
----
-
-## Bài 4: Lớp ngày tháng năm (`Date`) và lớp nhân viên (`Employee`)
+## Lớp ngày tháng năm (`Date`) và lớp nhân viên (`Employee`)
 
 Minh họa quan hệ **hợp thành** (composition): `Employee` chứa hai đối tượng `Date`.
 
@@ -381,90 +219,6 @@ classDiagram
     Employee *-- Date : hireDate
 ```
 
-### Mã mẫu
-
-```java
-package bai4;
-
-public class Date {
-    private int day;
-    private int month;
-    private int year;
-
-    public Date() {
-        this(1, 1, 1900);
-    }
-
-    public Date(int day, int month, int year) {
-        this.day = day;
-        this.month = month;
-        this.year = year;
-    }
-
-    private static boolean namNhuan(int y) {
-        return (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);
-    }
-
-    public boolean hopLe() {
-        if (year < 1 || month < 1 || month > 12 || day < 1) return false;
-        int[] ngayTrongThang = {31, namNhuan(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-        return day <= ngayTrongThang[month - 1];
-    }
-
-    public void xuat() {
-        System.out.printf("%d/%d/%d", day, month, year);
-    }
-}
-```
-
-```java
-package bai4;
-
-public class Employee {
-    private String lastName;
-    private String firstName;
-    private Date birthDate;
-    private Date hireDate;
-
-    public Employee(String lastName, String firstName, Date birthDate, Date hireDate) {
-        this.lastName = lastName;
-        this.firstName = firstName;
-        this.birthDate = birthDate;
-        this.hireDate = hireDate;
-    }
-
-    public void xuat() {
-        System.out.println("Ho: " + lastName);
-        System.out.println("Ten: " + firstName);
-        System.out.print("Ngay sinh: "); birthDate.xuat(); System.out.println();
-        System.out.print("Ngay vao lam: "); hireDate.xuat(); System.out.println();
-    }
-}
-```
-
-### Ví dụ sử dụng
-
-```java
-package bai4;
-
-public class Main {
-    public static void main(String[] args) {
-        Date macDinh = new Date();                 // 1/1/1900
-        Date sinh = new Date(15, 8, 2000);
-        Date vaoLam = new Date(1, 9, 2022);
-        Date saiNgay = new Date(31, 2, 2023);
-
-        macDinh.xuat(); System.out.println(" - hop le: " + macDinh.hopLe());
-        saiNgay.xuat(); System.out.println(" - hop le: " + saiNgay.hopLe());   // false
-
-        Employee nv = new Employee("Nguyen", "An", sinh, vaoLam);
-        nv.xuat();
-    }
-}
-```
-
----
-
 ## Cấu trúc thư mục
 
 ```
@@ -489,29 +243,10 @@ public class Main {
 
 > Mỗi lớp `public` nằm trong một file `.java` trùng tên lớp.
 
-## Biên dịch và chạy
-
-Yêu cầu: JDK 8 trở lên.
-
-```bash
-# Biên dịch
-javac -d out src/bai2/*.java
-javac -d out src/bai3/*.java
-javac -d out src/bai4/*.java
-
-# Chạy
-java -cp out bai2.Main
-java -cp out bai3.Main
-java -cp out bai4.Main
-```
-
-Hoặc mở thư mục bằng IntelliJ IDEA / Eclipse / NetBeans / VS Code (Extension Pack for Java), đánh dấu `src` là Sources Root rồi chạy từng `Main`.
-
 ## Kiến thức áp dụng
 
 - Đóng gói: thành viên dữ liệu `private`, truy cập qua `get`/`set`.
 - Nạp chồng constructor thay cho tham số mặc định; gọi `this(...)` và `super(...)`.
-- Kế thừa (`extends`), lớp trừu tượng (`abstract`), phương thức trừu tượng, ghi đè (`@Override`), đa hình (Bài 2).
-- Quan hệ hợp thành: đối tượng `Date` là thành viên của `Employee` (Bài 4).
-- Trả về đối tượng mới từ phương thức để xâu chuỗi phép toán (Bài 3).
-- Tổ chức mã bằng `package`.
+- Kế thừa (`extends`), lớp trừu tượng (`abstract`), phương thức trừu tượng, ghi đè (`@Override`), đa hình.
+- Quan hệ hợp thành: đối tượng `Date` là thành viên của `Employee`.
+- Trả về đối tượng mới từ phương thức để xâu chuỗi phép toán.
